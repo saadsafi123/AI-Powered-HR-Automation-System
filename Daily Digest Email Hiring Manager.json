@@ -1,0 +1,131 @@
+{
+  "name": "Daily Digest Email Hiring Manager",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 9
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "0babfb7a-12cb-4920-a597-60866b8606ed",
+      "name": "Trigger: Daily at 5 PM"
+    },
+    {
+      "parameters": {
+        "operation": "search",
+        "base": {
+          "__rl": true,
+          "value": "appKEXMXFmZMYmhI1",
+          "mode": "list",
+          "cachedResultName": "AI-Powered ATS",
+          "cachedResultUrl": "https://airtable.com/appKEXMXFmZMYmhI1"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblonr39m4zS5Uikn",
+          "mode": "list",
+          "cachedResultName": "Candidates",
+          "cachedResultUrl": "https://airtable.com/appKEXMXFmZMYmhI1/tblonr39m4zS5Uikn"
+        },
+        "filterByFormula": "AND(   IS_SAME(CREATED_TIME(), TODAY(), 'day'),    {Latest AI Fit Score} >= 75,   OR({Status} = 'Resume Review', {Status} = 'Screening Complete') )",
+        "returnAll": "={{ true }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.1,
+      "position": [
+        224,
+        0
+      ],
+      "id": "f2619fba-0ebf-49c2-9584-f47629d0a487",
+      "name": "Find Today's Top Candidates"
+    },
+    {
+      "parameters": {
+        "jsCode": "const candidates = $input.all();\n\n// If no candidates were found, create a specific subject and body\nif (candidates.length === 0) {\n  return [{ \n    json: { \n      subject: \"Daily Candidate Report: No New Top Candidates Today\",\n      reportHtml: \"<h1>Daily Candidate Report</h1><p>No new candidates met the criteria for the daily digest today.</p>\"\n    } \n  }];\n}\n\n// If candidates were found, build the full HTML report\nlet reportHtml = `\n  <h1>Top Candidates Report</h1>\n  <p>Here are the ${candidates.length} top candidate(s) that applied today:</p>\n  <hr>\n`;\n\n// The fix is in this loop, using the correct field names and data paths from your Airtable output.\nfor (const item of candidates) {\n  const candidate = item.json;\n  \n  // Safely get the summary text from the AI-generated object\n  const summary = candidate['Candidate Summary (AI)'] ? candidate['Candidate Summary (AI)'].value : 'Not available.';\n  \n  reportHtml += `\n    <h2>${candidate['Candidate Name']}</h2>\n    <p><strong>AI Fit Score:</strong> ${candidate['Latest AI Fit Score']}/100</p>\n    <p><strong>Status:</strong> ${candidate.Status}</p>\n    <p><strong>Summary:</strong> ${summary}</p>\n    <p><strong>Skills:</strong> ${candidate['Extracted Skills (Latest)'].join(', ')}</p>\n    <hr>\n  `;\n}\n\nconst subject = `Daily Candidate Report: ${candidates.length} New Top Candidate(s) Ready for Review`;\n\nreturn [{ json: { reportHtml: reportHtml, subject: subject } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        448,
+        0
+      ],
+      "id": "ec32decc-e7b5-44b9-b8cb-7d707db8af2a",
+      "name": "Format Daily Digest Email"
+    },
+    {
+      "parameters": {
+        "fromEmail": "spam34678@gmail.com",
+        "toEmail": "saadbackup1122@gmail.com",
+        "subject": "={{ $json.subject }}",
+        "html": "={{ $json.reportHtml }}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        672,
+        0
+      ],
+      "id": "422e947b-a132-4a69-8f28-f6864fde1bf0",
+      "name": "Send Report to HR",
+      "webhookId": "24ff0384-54e3-42e1-94c9-4ab58793aa5a"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Trigger: Daily at 5 PM": {
+      "main": [
+        [
+          {
+            "node": "Find Today's Top Candidates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find Today's Top Candidates": {
+      "main": [
+        [
+          {
+            "node": "Format Daily Digest Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Daily Digest Email": {
+      "main": [
+        [
+          {
+            "node": "Send Report to HR",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "65377ff2-8af2-468a-b3fc-fb89e207a324",
+  "meta": {
+    "instanceId": "51d4ce6e9f963f707b12b47d9b425f9156a1036830685fb110efd00bddc5470b"
+  },
+  "id": "P6ZSikeQ0x1P5HbT",
+  "tags": []
+}

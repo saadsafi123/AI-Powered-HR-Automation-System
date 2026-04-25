@@ -1,0 +1,3195 @@
+{
+  "name": "AI Recruiter",
+  "nodes": [
+    {
+      "parameters": {
+        "modelName": "models/gemini-2.0-flash",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        64,
+        240
+      ],
+      "id": "953e9aeb-9427-4a04-8d17-f405463f1909",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "lfX7svqn2LvbVfcj",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "8236eb20-4e89-47ba-9299-4dbf99ac1999",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -864,
+        448
+      ],
+      "id": "431ab2e3-ae52-473d-aa6e-d9102d957e3d",
+      "name": "Webhook",
+      "webhookId": "8236eb20-4e89-47ba-9299-4dbf99ac1999"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-2.0-flash",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        928,
+        368
+      ],
+      "id": "bb89e60f-3e30-4437-90cf-ef6e36a8994f",
+      "name": "Google Gemini Chat Model1",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "lfX7svqn2LvbVfcj",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-2.0-flash",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        1872,
+        992
+      ],
+      "id": "e7564959-703a-4675-9114-b46852ca386f",
+      "name": "Google Gemini Chat Model2",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "lfX7svqn2LvbVfcj",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Get the raw request string, which contains the clean data\nconst rawRequest = $input.item.json.body.rawRequest;\n\n// Parse the string into a usable JSON object\nconst data = JSON.parse(rawRequest);\n\n// Combine the first and last name\nconst fullName = `${data.q4_fullName.first} ${data.q4_fullName.last}`;\n\n// Build a clean JSON object with all our data\nconst candidateData = {\n  name: fullName,\n  email: data.q5_email,\n  phone: data.q6_phoneNumber.full,\n  jobTitle: data.q13_jobPosition,\n  \n  // --- THE FIX IS HERE ---\n  // Get the resume URL from the parsed 'data' object\n  resumeUrl: data.resume[0],\n  \n  githubUrl: data.q20_github,\n  linkedinUrl: data.q19_linkedin,\n  responseId: $input.item.json.body.submissionID\n};\n\nreturn candidateData;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -688,
+        560
+      ],
+      "id": "20474580-54d1-4e03-b131-cf9649134cc3",
+      "name": "Extract Form Data"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.resumeUrl }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -528,
+        592
+      ],
+      "id": "2ba86105-4984-4b4f-82a8-c0fa5b9bb01f",
+      "name": "Download Resume PDF"
+    },
+    {
+      "parameters": {
+        "operation": "pdf",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        -336,
+        608
+      ],
+      "id": "2aeb2d0e-3ef0-4700-bff7-96261597353a",
+      "name": "Extract Resume Text"
+    },
+    {
+      "parameters": {
+        "operation": "search",
+        "base": {
+          "__rl": true,
+          "value": "appKEXMXFmZMYmhI1",
+          "mode": "list",
+          "cachedResultName": "AI-Powered ATS",
+          "cachedResultUrl": "https://airtable.com/appKEXMXFmZMYmhI1"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblzh6ZLvRJD7kV2S",
+          "mode": "list",
+          "cachedResultName": "Job Positions",
+          "cachedResultUrl": "https://airtable.com/appKEXMXFmZMYmhI1/tblzh6ZLvRJD7kV2S"
+        },
+        "filterByFormula": "=({Job Title} = \"{{ $('Extract Form Data').item.json.jobTitle }}\")",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.1,
+      "position": [
+        -128,
+        608
+      ],
+      "id": "cea5b1d9-8ec3-4877-ad48-bedb85adcc4b",
+      "name": "Find Job Position",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "NfpmrInHIgxbifO7",
+          "name": "Airtable Personal Access Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are a world-class senior technical recruiter. Analyze the provided resume against the job description and return a structured JSON object.\n\n**Job Description:**\n{{ $json['Job Description'] }}\n\n**Candidate Resume:**\n{{ $('Extract Resume Text').item.json.text }}\n\nProvide your output ONLY in a valid JSON format with the following keys:\n\n1. \"fitScore\": A number from 1 to 100.\n2. \"justification\": A 3-bullet point summary explaining the score.\n3. \"extractedSkills\": An array of key technical skills from the resume.\n4. \"yearsOfExperience\": A number for professional experience. If a student, this should be 0.\n5. \"candidateSummary\": A concise, 2-sentence professional summary.\n6. \"resumeInsights\": A 2-bullet point summary of key insights or interesting points from the resume.\n7. \"redFlags\": An array of strings listing any potential concerns or red flags (e.g., \"job hopping\", \"unexplained resume gap\", \"key skills from JD are missing\"). If there are no red flags, return an empty array [].\n8. \"interviewQuestions\": An array of 2-3 insightful, personalized interview questions to ask this specific candidate based on their unique resume.\n\nDo not include any other text or explanation outside of the JSON object.",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.9,
+      "position": [
+        0,
+        0
+      ],
+      "id": "2be573f4-faad-4172-a1f5-0dd866c2b42c",
+      "name": "AI - Analyze Resume"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "b8c694bd-2d7c-40f1-a14a-37d62d3cac0f",
+              "leftValue": "={{ $('Extract Form Data').item.json.githubUrl }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        448,
+        448
+      ],
+      "id": "49788285-52bd-49cf-b0e2-4cad1fee36b1",
+      "name": "IF-Check for GitHub"
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Extract Form Data').item.json.githubUrl }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        608,
+        208
+      ],
+      "id": "d1f35291-8685-4db9-971f-c43315a35c9b",
+      "name": "HTTP Request (Scrape GitHub)"
+    },
+    {
+      "parameters": {
+        "operation": "extractHtmlContent",
+        "extractionValues": {
+          "values": [
+            {
+              "key": "repo_names",
+              "cssSelector": "a.text-bold.flex-auto",
+              "returnArray": true
+            },
+            {
+              "key": "repo_descriptions",
+              "cssSelector": "p.pinned-item-desc",
+              "returnArray": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.html",
+      "typeVersion": 1.2,
+      "position": [
+        720,
+        352
+      ],
+      "id": "f8d82016-8578-4235-83d2-97128cd12a9c",
+      "name": "HTML Extract"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Get the arrays from the previous node\nconst repoNames = $input.item.json.repo_names;\nconst repoDescriptions = $input.item.json.repo_descriptions;\n\n// Start building a clean summary string\nlet githubSummary = \"Pinned GitHub Repositories:\\n\\n\";\n\n// Loop through each repository and add it to the summary\nfor (let i = 0; i < repoNames.length; i++) {\n  const name = repoNames[i];\n  // Use the description if it exists, otherwise provide a default text\n  const description = repoDescriptions[i] ? repoDescriptions[i].trim() : 'No description provided.';\n  githubSummary += `• Project: ${name}\\n  Description: ${description}\\n\\n`;\n}\n\n// Return the final summary in a JSON object\nreturn { json: { githubSummary } };"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        848,
+        192
+      ],
+      "id": "a7801df7-56f2-430e-9f82-34c8a664502c",
+      "name": "Format GitHub Summary"
+    },
+    {
+      "parameters": {
+        "jsCode": "return items.map(item => {\n  // Clean and parse the AI's JSON output (no changes here)\n  let clean = item.json.output.replace(/```json|```/g, \"\").trim();\n  let data = JSON.parse(clean);\n\n  // --- NEW FORMATTING LOGIC ---\n  // Format all the new arrays into clean, bullet-pointed strings\n\n  const formattedJustification = data.justification.map(j => `• ${j}`).join(\"\\n\");\n  const formattedInsights = data.resumeInsights.map(i => `• ${i}`).join(\"\\n\");\n  const formattedQuestions = data.interviewQuestions.map(q => `• ${q}`).join(\"\\n\");\n\n  // For red flags, provide a nice message if the array is empty\n  let formattedRedFlags = \"No red flags identified.\";\n  if (data.redFlags && data.redFlags.length > 0) {\n    formattedRedFlags = data.redFlags.map(r => `• ${r}`).join(\"\\n\");\n  }\n  // --- END OF NEW LOGIC ---\n\n  // The final returned object now includes all the new, formatted fields\n  return {\n    json: {\n      // Keep the original data we still need\n      fitScore: data.fitScore,\n      extractedSkills: data.extractedSkills,\n      yearsOfExperience: data.yearsOfExperience,\n      candidateSummary: data.candidateSummary,\n\n      // Add the new, formatted text fields\n      justification: formattedJustification,\n      resumeInsights: formattedInsights,\n      redFlags: formattedRedFlags,\n      interviewQuestions: formattedQuestions,\n      \n      // Pass through other data if needed\n      candidateName: item.json.candidateName \n    }\n  };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        272,
+        640
+      ],
+      "id": "8d3089d4-19b0-4901-8fa5-3dfffd2f8eac",
+      "name": "Format AI Analysis data"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are a senior engineering manager. Based on the following summary of a candidate's pinned GitHub repositories, provide a brief, 2-3 sentence professional assessment. Comment on the types of projects, the technologies likely used, and the overall impression of their practical skills.\n\n**GitHub Summary:**\n{{ $json.githubSummary }}\n\nYour output must be ONLY the text of the analysis, with no extra formatting.",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.9,
+      "position": [
+        992,
+        192
+      ],
+      "id": "b43c68de-d486-4902-97c8-7e4dab3febcb",
+      "name": "AI - Analyze GitHub"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.1,
+      "position": [
+        1104,
+        592
+      ],
+      "id": "99465398-386f-4e8b-a194-259aedf0dee3",
+      "name": "Merge All Data"
+    },
+    {
+      "parameters": {
+        "operation": "create",
+        "base": {
+          "__rl": true,
+          "value": "appKEXMXFmZMYmhI1",
+          "mode": "list",
+          "cachedResultName": "AI-Powered ATS",
+          "cachedResultUrl": "https://airtable.com/appKEXMXFmZMYmhI1"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblonr39m4zS5Uikn",
+          "mode": "list",
+          "cachedResultName": "Candidates",
+          "cachedResultUrl": "https://airtable.com/appKEXMXFmZMYmhI1/tblonr39m4zS5Uikn"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Status": "Applied",
+            "Email": "={{ $('Extract Form Data').item.json.email }}",
+            "Candidate Name": "={{ $('Extract Form Data').item.json.name }}",
+            "Phone Number": "={{ $('Extract Form Data').item.json.phone }}",
+            "GitHub URL": "={{ $('Extract Form Data').item.json.githubUrl }}",
+            "Linkedin URL": "={{ $('Extract Form Data').item.json.linkedinUrl }}",
+            "Application Date": "={{ new Date().toISOString() }}",
+            "Job Applied For": "={{ [$('Find Job Position').item.json.id] }}",
+            "Resume Insights (AI)": "={{ $('Format AI Analysis data').item.json.resumeInsights }}",
+            "Extracted Skills (Latest)": "={{ $('Format AI Analysis data').item.json.extractedSkills }}",
+            "Candidate Summary (AI)": "={{ $('Format AI Analysis data').item.json.candidateSummary }}",
+            "Years of Experience": "={{ $('Format AI Analysis data').item.json.yearsOfExperience }}",
+            "Resume Text": "={{ $('Extract Resume Text').item.json.text }}",
+            "Response ID": "={{ $('Extract Form Data').item.json.responseId }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Candidate Name",
+              "displayName": "Candidate Name",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "Applied",
+                  "value": "Applied"
+                },
+                {
+                  "name": "Resume Review",
+                  "value": "Resume Review"
+                },
+                {
+                  "name": "Screening Sent",
+                  "value": "Screening Sent"
+                },
+                {
+                  "name": "Screening Complete",
+                  "value": "Screening Complete"
+                },
+                {
+                  "name": "Interview Scheduled",
+                  "value": "Interview Scheduled"
+                },
+                {
+                  "name": "Hired",
+                  "value": "Hired"
+                },
+                {
+                  "name": "Rejected",
+                  "value": "Rejected"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Resume Text",
+              "displayName": "Resume Text",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Phone Number",
+              "displayName": "Phone Number",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "GitHub URL",
+              "displayName": "GitHub URL",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Linkedin URL",
+              "displayName": "Linkedin URL",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Application Date",
+              "displayName": "Application Date",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Job Applied For",
+              "displayName": "Job Applied For",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "array",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Interviews",
+              "displayName": "Interviews",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "array",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "# Screenings",
+              "displayName": "# Screenings",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": true
+            },
+            {
+              "id": "Screening Logs",
+              "displayName": "Screening Logs",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "array",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Latest AI Fit Score",
+              "displayName": "Latest AI Fit Score",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": false
+            },
+            {
+              "id": "Avg Screening Score",
+              "displayName": "Avg Screening Score",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": false
+            },
+            {
+              "id": "Extracted Skills (Latest)",
+              "displayName": "Extracted Skills (Latest)",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "array",
+              "options": [
+                {
+                  "name": "Python",
+                  "value": "Python"
+                },
+                {
+                  "name": "JavaScript",
+                  "value": "JavaScript"
+                },
+                {
+                  "name": "Communication",
+                  "value": "Communication"
+                },
+                {
+                  "name": "Leadership",
+                  "value": "Leadership"
+                },
+                {
+                  "name": "SQL",
+                  "value": "SQL"
+                },
+                {
+                  "name": "Data Analysis",
+                  "value": "Data Analysis"
+                },
+                {
+                  "name": "Project Management",
+                  "value": "Project Management"
+                },
+                {
+                  "name": "Other",
+                  "value": "Other"
+                },
+                {
+                  "name": "React",
+                  "value": "React"
+                },
+                {
+                  "name": "Machine Learning",
+                  "value": "Machine Learning"
+                },
+                {
+                  "name": "MERN stack",
+                  "value": "MERN stack"
+                },
+                {
+                  "name": "Web Development",
+                  "value": "Web Development"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Years of Experience",
+              "displayName": "Years of Experience",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "# Interviews",
+              "displayName": "# Interviews",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": false
+            },
+            {
+              "id": "Last Interview Date",
+              "displayName": "Last Interview Date",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": false
+            },
+            {
+              "id": "Candidate Summary (AI)",
+              "displayName": "Candidate Summary (AI)",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Resume Insights (AI)",
+              "displayName": "Resume Insights (AI)",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Response ID",
+              "displayName": "Response ID",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "typecast": true
+        }
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.1,
+      "position": [
+        1424,
+        544
+      ],
+      "id": "a9ce1db1-62e1-42fa-bde9-4de566ed4498",
+      "name": "Create Candidate Record",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "NfpmrInHIgxbifO7",
+          "name": "Airtable Personal Access Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "create",
+        "base": {
+          "__rl": true,
+          "value": "appKEXMXFmZMYmhI1",
+          "mode": "list",
+          "cachedResultName": "AI-Powered ATS",
+          "cachedResultUrl": "https://airtable.com/appKEXMXFmZMYmhI1"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblXY3LCGdImxdwup",
+          "mode": "list",
+          "cachedResultName": "Screening Logs",
+          "cachedResultUrl": "https://airtable.com/appKEXMXFmZMYmhI1/tblXY3LCGdImxdwup"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Name": "={{ $('Extract Form Data').item.json.name }} - {{ $('Extract Form Data').item.json.jobTitle }}",
+            "AI Fit Score": "={{ $('Format AI Analysis data').item.json.fitScore }}",
+            "AI Justification": "={{ $('Format AI Analysis data').item.json.justification }}",
+            "Extracted Skills": "={{ $('Format AI Analysis data').item.json.extractedSkills }}",
+            "Years of Experience": "={{ $('Format AI Analysis data').item.json.yearsOfExperience }}",
+            "Candidate Summary": "={{ $('Format AI Analysis data').item.json.candidateSummary }}",
+            "GitHub Analysis": "={{ $('AI - Analyze GitHub').item.json.output }}",
+            "Candidate": "={{ [$json.id] }}",
+            "AI Candidate Red Flags": "={{ $('Format AI Analysis data').item.json.redFlags }}",
+            "AI Interview Questions": "={{ $('Format AI Analysis data').item.json.interviewQuestions }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "AI Fit Score",
+              "displayName": "AI Fit Score",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "AI Justification",
+              "displayName": "AI Justification",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Extracted Skills",
+              "displayName": "Extracted Skills",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "array",
+              "options": [
+                {
+                  "name": "Python",
+                  "value": "Python"
+                },
+                {
+                  "name": "JavaScript",
+                  "value": "JavaScript"
+                },
+                {
+                  "name": "SQL",
+                  "value": "SQL"
+                },
+                {
+                  "name": "React",
+                  "value": "React"
+                },
+                {
+                  "name": "Machine Learning",
+                  "value": "Machine Learning"
+                },
+                {
+                  "name": "Data Analysis",
+                  "value": "Data Analysis"
+                },
+                {
+                  "name": "Project Management",
+                  "value": "Project Management"
+                },
+                {
+                  "name": "Communication",
+                  "value": "Communication"
+                },
+                {
+                  "name": "Leadership",
+                  "value": "Leadership"
+                },
+                {
+                  "name": "Other",
+                  "value": "Other"
+                },
+                {
+                  "name": "MERN stack",
+                  "value": "MERN stack"
+                },
+                {
+                  "name": "Web Development",
+                  "value": "Web Development"
+                },
+                {
+                  "name": "Java",
+                  "value": "Java"
+                },
+                {
+                  "name": "C++",
+                  "value": "C++"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Years of Experience",
+              "displayName": "Years of Experience",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Candidate Summary",
+              "displayName": "Candidate Summary",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "GitHub Analysis",
+              "displayName": "GitHub Analysis",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Screening Score",
+              "displayName": "Screening Score",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Screening Analysis",
+              "displayName": "Screening Analysis",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Candidate",
+              "displayName": "Candidate",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "array",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Candidate Email",
+              "displayName": "Candidate Email",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": true
+            },
+            {
+              "id": "Screening Score Percentile",
+              "displayName": "Screening Score Percentile",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": true
+            },
+            {
+              "id": "Is Top Candidate?",
+              "displayName": "Is Top Candidate?",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": true
+            },
+            {
+              "id": "AI Candidate Red Flags",
+              "displayName": "AI Candidate Red Flags",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "AI Interview Questions",
+              "displayName": "AI Interview Questions",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Response ID",
+              "displayName": "Response ID",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "typecast": true
+        }
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.1,
+      "position": [
+        1760,
+        528
+      ],
+      "id": "dae4027d-fcd9-492e-b4e9-05254e95f9ff",
+      "name": "Create Screening Log",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "NfpmrInHIgxbifO7",
+          "name": "Airtable Personal Access Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "57b848aa-0df6-4b2d-8aee-c5af78f78579",
+              "leftValue": "={{ $('Format AI Analysis data').item.json.fitScore }}",
+              "rightValue": 75,
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1312,
+        832
+      ],
+      "id": "c551af0b-f327-4df7-9b98-e379966905ab",
+      "name": "Is Candidate a Top Prospect?"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are a friendly and professional recruitment coordinator. Your task is to generate a JSON object containing a subject and an HTML body for a screening questions email.\n\n**-- Input Data --**\nCandidate Name: {{ $('Get Full Candidate Record').item.json['Candidate Name'] }}\nJob Title: {{ $('Find Job Position').item.json['Job Title'] }}\nCompany Name: CodeSinc\nHuman-Readable ID: {{ $('Get Full Candidate Record').item.json['Candidate ID'] }}\nMachine-Readable ID: {{ $('Get Full Candidate Record').item.json['Response ID'] }}\n\n**-- Instructions --**\nGenerate a valid JSON object with two keys: \"subject\" and \"body\".\n\n1.  **subject:** The subject line must be professional and use the **Human-Readable ID**.\n    *Example: \"Next Steps for the [Job Title] Role at CodeSinc (Ref: [Human-Readable ID])\"*\n\n2.  **body:** The body of the email **must be a single string of HTML**. Use `<p>` tags for paragraphs and `<br>` for line breaks. At the very bottom, in small, grey text, you must include the **Machine-Readable ID**. The body should:\n    * Congratulate the candidate by name on being shortlisted.\n    * Mention the company name, \"CodeSinc\".\n    * Clearly list the screening questions below.\n    * End with the footer containing the Machine-Readable ID.\n    *Example for the footer: `<p style=\"font-size:10px; color:grey;\">Reference ID: [Machine-Readable ID]</p>`*\n\n**-- Screening Questions to Include --**\n* What specifically about this role at CodeSinc excites you the most?\n* Can you describe a challenging technical problem you solved on a project you are proud of?",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.9,
+      "position": [
+        1904,
+        800
+      ],
+      "id": "2bb6e6a6-6e66-41a9-bea8-e81d0de5dd1e",
+      "name": "AI - Draft Screening Email"
+    },
+    {
+      "parameters": {
+        "fromEmail": "spam34678@gmail.com",
+        "toEmail": "={{ $('Extract Form Data').item.json.email }}",
+        "subject": "={{ JSON.parse($('AI - Draft Screening Email').item.json.output.replace(/```json|```/g, \"\").trim()).subject }}",
+        "html": "={{ JSON.parse($('AI - Draft Screening Email').item.json.output.replace(/```json|```/g, \"\").trim()).body }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        2320,
+        800
+      ],
+      "id": "90ddfb8e-8de2-4894-9fad-bdd4140bd060",
+      "name": "Send Screening Questions",
+      "webhookId": "ffd030a9-f298-4b26-86ae-59c770a23009"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "base": {
+          "__rl": true,
+          "value": "appKEXMXFmZMYmhI1",
+          "mode": "list",
+          "cachedResultName": "AI-Powered ATS",
+          "cachedResultUrl": "https://airtable.com/appKEXMXFmZMYmhI1"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblonr39m4zS5Uikn",
+          "mode": "list",
+          "cachedResultName": "Candidates",
+          "cachedResultUrl": "https://airtable.com/appKEXMXFmZMYmhI1/tblonr39m4zS5Uikn"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "id": "={{ $('Create Candidate Record').item.json.id }}",
+            "Screening Logs": "={{ [$json.id] }}",
+            "Status": "Resume Review"
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true
+            },
+            {
+              "id": "Candidate Name",
+              "displayName": "Candidate Name",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "Applied",
+                  "value": "Applied"
+                },
+                {
+                  "name": "Resume Review",
+                  "value": "Resume Review"
+                },
+                {
+                  "name": "Screening Sent",
+                  "value": "Screening Sent"
+                },
+                {
+                  "name": "Screening Complete",
+                  "value": "Screening Complete"
+                },
+                {
+                  "name": "Interview Scheduled",
+                  "value": "Interview Scheduled"
+                },
+                {
+                  "name": "Hired",
+                  "value": "Hired"
+                },
+                {
+                  "name": "Rejected",
+                  "value": "Rejected"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Resume Text",
+              "displayName": "Resume Text",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Phone Number",
+              "displayName": "Phone Number",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "GitHub URL",
+              "displayName": "GitHub URL",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Linkedin URL",
+              "displayName": "Linkedin URL",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Application Date",
+              "displayName": "Application Date",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Job Applied For",
+              "displayName": "Job Applied For",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "array",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Interviews",
+              "displayName": "Interviews",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "array",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "# Screenings",
+              "displayName": "# Screenings",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": true
+            },
+            {
+              "id": "Screening Logs",
+              "displayName": "Screening Logs",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "array",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Latest AI Fit Score",
+              "displayName": "Latest AI Fit Score",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": true
+            },
+            {
+              "id": "Avg Screening Score",
+              "displayName": "Avg Screening Score",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": true
+            },
+            {
+              "id": "Extracted Skills (Latest)",
+              "displayName": "Extracted Skills (Latest)",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "array",
+              "options": [
+                {
+                  "name": "Python",
+                  "value": "Python"
+                },
+                {
+                  "name": "JavaScript",
+                  "value": "JavaScript"
+                },
+                {
+                  "name": "Communication",
+                  "value": "Communication"
+                },
+                {
+                  "name": "Leadership",
+                  "value": "Leadership"
+                },
+                {
+                  "name": "SQL",
+                  "value": "SQL"
+                },
+                {
+                  "name": "Data Analysis",
+                  "value": "Data Analysis"
+                },
+                {
+                  "name": "Project Management",
+                  "value": "Project Management"
+                },
+                {
+                  "name": "Other",
+                  "value": "Other"
+                },
+                {
+                  "name": "React",
+                  "value": "React"
+                },
+                {
+                  "name": "Machine Learning",
+                  "value": "Machine Learning"
+                },
+                {
+                  "name": "MERN stack",
+                  "value": "MERN stack"
+                },
+                {
+                  "name": "Web Development",
+                  "value": "Web Development"
+                },
+                {
+                  "name": "Java",
+                  "value": "Java"
+                },
+                {
+                  "name": "C++",
+                  "value": "C++"
+                }
+              ],
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Years of Experience",
+              "displayName": "Years of Experience",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "# Interviews",
+              "displayName": "# Interviews",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": true
+            },
+            {
+              "id": "Last Interview Date",
+              "displayName": "Last Interview Date",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": true
+            },
+            {
+              "id": "Candidate Summary (AI)",
+              "displayName": "Candidate Summary (AI)",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Resume Insights (AI)",
+              "displayName": "Resume Insights (AI)",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Response ID",
+              "displayName": "Response ID",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.1,
+      "position": [
+        2032,
+        544
+      ],
+      "id": "9f281c4b-91d6-44ff-aa41-81d4407d18bc",
+      "name": "Link Log to Candidate",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "NfpmrInHIgxbifO7",
+          "name": "Airtable Personal Access Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "base": {
+          "__rl": true,
+          "value": "appKEXMXFmZMYmhI1",
+          "mode": "list",
+          "cachedResultName": "AI-Powered ATS",
+          "cachedResultUrl": "https://airtable.com/appKEXMXFmZMYmhI1"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblonr39m4zS5Uikn",
+          "mode": "list",
+          "cachedResultName": "Candidates",
+          "cachedResultUrl": "https://airtable.com/appKEXMXFmZMYmhI1/tblonr39m4zS5Uikn"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Response ID": "={{ $('Extract Form Data').item.json.responseId }}",
+            "Status": "Screening Sent"
+          },
+          "matchingColumns": [
+            "Response ID"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": false
+            },
+            {
+              "id": "Candidate Name",
+              "displayName": "Candidate Name",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "Applied",
+                  "value": "Applied"
+                },
+                {
+                  "name": "Resume Review",
+                  "value": "Resume Review"
+                },
+                {
+                  "name": "Screening Sent",
+                  "value": "Screening Sent"
+                },
+                {
+                  "name": "Screening Complete",
+                  "value": "Screening Complete"
+                },
+                {
+                  "name": "Interview Scheduled",
+                  "value": "Interview Scheduled"
+                },
+                {
+                  "name": "Hired",
+                  "value": "Hired"
+                },
+                {
+                  "name": "Rejected",
+                  "value": "Rejected"
+                },
+                {
+                  "name": "Interview Invitation sent",
+                  "value": "Interview Invitation sent"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Resume Text",
+              "displayName": "Resume Text",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Phone Number",
+              "displayName": "Phone Number",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "GitHub URL",
+              "displayName": "GitHub URL",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Linkedin URL",
+              "displayName": "Linkedin URL",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Application Date",
+              "displayName": "Application Date",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Job Applied For",
+              "displayName": "Job Applied For",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "array",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Interviews",
+              "displayName": "Interviews",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "array",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "# Screenings",
+              "displayName": "# Screenings",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": true
+            },
+            {
+              "id": "Screening Logs",
+              "displayName": "Screening Logs",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "array",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Latest AI Fit Score",
+              "displayName": "Latest AI Fit Score",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": true
+            },
+            {
+              "id": "Avg Screening Score",
+              "displayName": "Avg Screening Score",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": true
+            },
+            {
+              "id": "Extracted Skills (Latest)",
+              "displayName": "Extracted Skills (Latest)",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "array",
+              "options": [
+                {
+                  "name": "Python",
+                  "value": "Python"
+                },
+                {
+                  "name": "JavaScript",
+                  "value": "JavaScript"
+                },
+                {
+                  "name": "Communication",
+                  "value": "Communication"
+                },
+                {
+                  "name": "Leadership",
+                  "value": "Leadership"
+                },
+                {
+                  "name": "SQL",
+                  "value": "SQL"
+                },
+                {
+                  "name": "Data Analysis",
+                  "value": "Data Analysis"
+                },
+                {
+                  "name": "Project Management",
+                  "value": "Project Management"
+                },
+                {
+                  "name": "Other",
+                  "value": "Other"
+                },
+                {
+                  "name": "React",
+                  "value": "React"
+                },
+                {
+                  "name": "Machine Learning",
+                  "value": "Machine Learning"
+                },
+                {
+                  "name": "MERN stack",
+                  "value": "MERN stack"
+                },
+                {
+                  "name": "Web Development",
+                  "value": "Web Development"
+                },
+                {
+                  "name": "Java",
+                  "value": "Java"
+                },
+                {
+                  "name": "C++",
+                  "value": "C++"
+                }
+              ],
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Years of Experience",
+              "displayName": "Years of Experience",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "# Interviews",
+              "displayName": "# Interviews",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": true
+            },
+            {
+              "id": "Last Interview Date",
+              "displayName": "Last Interview Date",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": true
+            },
+            {
+              "id": "Candidate Summary (AI)",
+              "displayName": "Candidate Summary (AI)",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Resume Insights (AI)",
+              "displayName": "Resume Insights (AI)",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Response ID",
+              "displayName": "Response ID",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.1,
+      "position": [
+        2688,
+        800
+      ],
+      "id": "ede3082c-f8f9-4ae7-b1d9-73cb78cd8b8b",
+      "name": "Airtable",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "NfpmrInHIgxbifO7",
+          "name": "Airtable Personal Access Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "search",
+        "base": {
+          "__rl": true,
+          "value": "appKEXMXFmZMYmhI1",
+          "mode": "list",
+          "cachedResultName": "AI-Powered ATS",
+          "cachedResultUrl": "https://airtable.com/appKEXMXFmZMYmhI1"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblXY3LCGdImxdwup",
+          "mode": "list",
+          "cachedResultName": "Screening Logs",
+          "cachedResultUrl": "https://airtable.com/appKEXMXFmZMYmhI1/tblXY3LCGdImxdwup"
+        },
+        "filterByFormula": "=({Job Position Link} = '{{ $('Find Job Position').item.json['Job Title'] }}')",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.1,
+      "position": [
+        2288,
+        432
+      ],
+      "id": "f9fa75cc-77fa-4e03-a9de-81a3c180fb86",
+      "name": "Get Historical Scores for Job",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "NfpmrInHIgxbifO7",
+          "name": "Airtable Personal Access Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "base": {
+          "__rl": true,
+          "value": "appKEXMXFmZMYmhI1",
+          "mode": "list",
+          "cachedResultName": "AI-Powered ATS",
+          "cachedResultUrl": "https://airtable.com/appKEXMXFmZMYmhI1"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblXY3LCGdImxdwup",
+          "mode": "list",
+          "cachedResultName": "Screening Logs",
+          "cachedResultUrl": "https://airtable.com/appKEXMXFmZMYmhI1/tblXY3LCGdImxdwup"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Screening Score Percentile": "={{ $json.percentile }}",
+            "id": "={{ $('Create Screening Log').first().json.id }}"
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": false
+            },
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "AI Fit Score",
+              "displayName": "AI Fit Score",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "AI Justification",
+              "displayName": "AI Justification",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Extracted Skills",
+              "displayName": "Extracted Skills",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "array",
+              "options": [
+                {
+                  "name": "Python",
+                  "value": "Python"
+                },
+                {
+                  "name": "JavaScript",
+                  "value": "JavaScript"
+                },
+                {
+                  "name": "SQL",
+                  "value": "SQL"
+                },
+                {
+                  "name": "React",
+                  "value": "React"
+                },
+                {
+                  "name": "Machine Learning",
+                  "value": "Machine Learning"
+                },
+                {
+                  "name": "Data Analysis",
+                  "value": "Data Analysis"
+                },
+                {
+                  "name": "Project Management",
+                  "value": "Project Management"
+                },
+                {
+                  "name": "Communication",
+                  "value": "Communication"
+                },
+                {
+                  "name": "Leadership",
+                  "value": "Leadership"
+                },
+                {
+                  "name": "Other",
+                  "value": "Other"
+                },
+                {
+                  "name": "MERN stack",
+                  "value": "MERN stack"
+                },
+                {
+                  "name": "Web Development",
+                  "value": "Web Development"
+                },
+                {
+                  "name": "Java",
+                  "value": "Java"
+                },
+                {
+                  "name": "C++",
+                  "value": "C++"
+                },
+                {
+                  "name": "Web Development (MERN stack)",
+                  "value": "Web Development (MERN stack)"
+                },
+                {
+                  "name": "DBMS",
+                  "value": "DBMS"
+                },
+                {
+                  "name": "AI workflows",
+                  "value": "AI workflows"
+                },
+                {
+                  "name": "n8n",
+                  "value": "n8n"
+                }
+              ],
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Years of Experience",
+              "displayName": "Years of Experience",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Candidate Summary",
+              "displayName": "Candidate Summary",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "GitHub Analysis",
+              "displayName": "GitHub Analysis",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Screening Score",
+              "displayName": "Screening Score",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Screening Analysis",
+              "displayName": "Screening Analysis",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Candidate",
+              "displayName": "Candidate",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "array",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Candidate Email",
+              "displayName": "Candidate Email",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": true
+            },
+            {
+              "id": "Screening Score Percentile",
+              "displayName": "Screening Score Percentile",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Candidate Tier",
+              "displayName": "Candidate Tier",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": true
+            },
+            {
+              "id": "AI Candidate Red Flags",
+              "displayName": "AI Candidate Red Flags",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "AI Interview Questions",
+              "displayName": "AI Interview Questions",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Response ID",
+              "displayName": "Response ID",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": true
+            },
+            {
+              "id": "Job Position Link",
+              "displayName": "Job Position Link",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.1,
+      "position": [
+        2784,
+        464
+      ],
+      "id": "095634c7-bbc4-42d4-bb30-f26442379d0e",
+      "name": "Update Log with Percentile",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "NfpmrInHIgxbifO7",
+          "name": "Airtable Personal Access Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// 1. Get the list of all historical scores for this job.\nconst historicalScores = $input.all().map(item => item.json['AI Fit Score']);\n\n// 2. Get the new candidate's score.\nconst newCandidateScore = $('Create Screening Log').first().json.fields['AI Fit Score'];\n\n// 3. Count how many historical scores are less than the new score.\nconst scoresBelow = historicalScores.filter(score => score < newCandidateScore).length;\n\n// 4. Get the total number of scores.\nconst totalScores = historicalScores.length;\n\n// 5. Calculate the percentile as a decimal (e.g., 0.67)\nlet percentileDecimal = 0;\nif (totalScores > 0) {\n  // THE FIX IS HERE: We no longer multiply by 100.\n  percentileDecimal = (scoresBelow / totalScores);\n} else {\n  // If this is the first candidate, their percentile is 1 (which is 100%).\n  percentileDecimal = 1;\n}\n\n// Return the calculated decimal.\nreturn { json: { percentile: percentileDecimal } };"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2512,
+        448
+      ],
+      "id": "983925d7-4510-49d6-a2d8-38f4cb00fc56",
+      "name": "Calculate Percentile"
+    },
+    {
+      "parameters": {
+        "base": {
+          "__rl": true,
+          "value": "appKEXMXFmZMYmhI1",
+          "mode": "list",
+          "cachedResultName": "AI-Powered ATS",
+          "cachedResultUrl": "https://airtable.com/appKEXMXFmZMYmhI1"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblonr39m4zS5Uikn",
+          "mode": "list",
+          "cachedResultName": "Candidates",
+          "cachedResultUrl": "https://airtable.com/appKEXMXFmZMYmhI1/tblonr39m4zS5Uikn"
+        },
+        "id": "={{ $('Create Candidate Record').item.json.id }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.1,
+      "position": [
+        1600,
+        800
+      ],
+      "id": "93259126-f5b6-4737-8f72-465186ac3ff7",
+      "name": "Get Full Candidate Record",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "NfpmrInHIgxbifO7",
+          "name": "Airtable Personal Access Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "base": {
+          "__rl": true,
+          "value": "appKEXMXFmZMYmhI1",
+          "mode": "list",
+          "cachedResultName": "AI-Powered ATS",
+          "cachedResultUrl": "https://airtable.com/appKEXMXFmZMYmhI1"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblonr39m4zS5Uikn",
+          "mode": "list",
+          "cachedResultName": "Candidates",
+          "cachedResultUrl": "https://airtable.com/appKEXMXFmZMYmhI1/tblonr39m4zS5Uikn"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Status": "Rejected",
+            "Response ID": "={{ $('Find Candidate by ResponseID').item.json['Response ID'] }}"
+          },
+          "matchingColumns": [
+            "Response ID"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": false
+            },
+            {
+              "id": "Candidate Name",
+              "displayName": "Candidate Name",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "Applied",
+                  "value": "Applied"
+                },
+                {
+                  "name": "Resume Review",
+                  "value": "Resume Review"
+                },
+                {
+                  "name": "Screening Sent",
+                  "value": "Screening Sent"
+                },
+                {
+                  "name": "Screening Complete",
+                  "value": "Screening Complete"
+                },
+                {
+                  "name": "Interview Scheduled",
+                  "value": "Interview Scheduled"
+                },
+                {
+                  "name": "Hired",
+                  "value": "Hired"
+                },
+                {
+                  "name": "Rejected",
+                  "value": "Rejected"
+                },
+                {
+                  "name": "Interview Invitation sent",
+                  "value": "Interview Invitation sent"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Resume Text",
+              "displayName": "Resume Text",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Phone Number",
+              "displayName": "Phone Number",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "GitHub URL",
+              "displayName": "GitHub URL",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Linkedin URL",
+              "displayName": "Linkedin URL",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Application Date",
+              "displayName": "Application Date",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Job Applied For",
+              "displayName": "Job Applied For",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "array",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Interviews",
+              "displayName": "Interviews",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "array",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "# Screenings",
+              "displayName": "# Screenings",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": true
+            },
+            {
+              "id": "Screening Logs",
+              "displayName": "Screening Logs",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "array",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Latest AI Fit Score",
+              "displayName": "Latest AI Fit Score",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": true
+            },
+            {
+              "id": "Avg Screening Score",
+              "displayName": "Avg Screening Score",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": true
+            },
+            {
+              "id": "Extracted Skills (Latest)",
+              "displayName": "Extracted Skills (Latest)",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "array",
+              "options": [
+                {
+                  "name": "Python",
+                  "value": "Python"
+                },
+                {
+                  "name": "JavaScript",
+                  "value": "JavaScript"
+                },
+                {
+                  "name": "Communication",
+                  "value": "Communication"
+                },
+                {
+                  "name": "Leadership",
+                  "value": "Leadership"
+                },
+                {
+                  "name": "SQL",
+                  "value": "SQL"
+                },
+                {
+                  "name": "Data Analysis",
+                  "value": "Data Analysis"
+                },
+                {
+                  "name": "Project Management",
+                  "value": "Project Management"
+                },
+                {
+                  "name": "Other",
+                  "value": "Other"
+                },
+                {
+                  "name": "React",
+                  "value": "React"
+                },
+                {
+                  "name": "Machine Learning",
+                  "value": "Machine Learning"
+                },
+                {
+                  "name": "MERN stack",
+                  "value": "MERN stack"
+                },
+                {
+                  "name": "Web Development",
+                  "value": "Web Development"
+                },
+                {
+                  "name": "Java",
+                  "value": "Java"
+                },
+                {
+                  "name": "C++",
+                  "value": "C++"
+                },
+                {
+                  "name": "Web Development (MERN stack)",
+                  "value": "Web Development (MERN stack)"
+                },
+                {
+                  "name": "DBMS",
+                  "value": "DBMS"
+                },
+                {
+                  "name": "AI workflows",
+                  "value": "AI workflows"
+                },
+                {
+                  "name": "n8n",
+                  "value": "n8n"
+                },
+                {
+                  "name": "React.js",
+                  "value": "React.js"
+                },
+                {
+                  "name": "Node.js",
+                  "value": "Node.js"
+                },
+                {
+                  "name": "Express.js",
+                  "value": "Express.js"
+                },
+                {
+                  "name": "MongoDB",
+                  "value": "MongoDB"
+                },
+                {
+                  "name": "HTML5",
+                  "value": "HTML5"
+                },
+                {
+                  "name": "CSS3",
+                  "value": "CSS3"
+                },
+                {
+                  "name": "Next.js",
+                  "value": "Next.js"
+                },
+                {
+                  "name": "Tailwind CSS",
+                  "value": "Tailwind CSS"
+                },
+                {
+                  "name": "API Integration",
+                  "value": "API Integration"
+                },
+                {
+                  "name": "Git",
+                  "value": "Git"
+                },
+                {
+                  "name": "GitHub",
+                  "value": "GitHub"
+                }
+              ],
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Years of Experience",
+              "displayName": "Years of Experience",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "# Interviews",
+              "displayName": "# Interviews",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": true
+            },
+            {
+              "id": "Last Interview Date",
+              "displayName": "Last Interview Date",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": true
+            },
+            {
+              "id": "Candidate Summary (AI)",
+              "displayName": "Candidate Summary (AI)",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Resume Insights (AI)",
+              "displayName": "Resume Insights (AI)",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Response ID",
+              "displayName": "Response ID",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Candidate ID",
+              "displayName": "Candidate ID",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": true
+            },
+            {
+              "id": "Send Rejection Email",
+              "displayName": "Send Rejection Email",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "boolean",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Record Number",
+              "displayName": "Record Number",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.1,
+      "position": [
+        2592,
+        1184
+      ],
+      "id": "ab38a37e-938d-4d84-9cfc-5e96145c0573",
+      "name": "Finalize Rejection Status",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "NfpmrInHIgxbifO7",
+          "name": "Airtable Personal Access Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fromEmail": "spam34678@gmail.com",
+        "toEmail": "={{ $('Find Candidate by ResponseID').item.json.Email }}",
+        "subject": "={{ JSON.parse($json[\"output\"].replace(/```json|```/g, \"\").trim()).subject }}",
+        "html": "={{ JSON.parse($json[\"output\"].replace(/```json|```/g, \"\").trim()).body }}\n",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        2288,
+        1184
+      ],
+      "id": "e9918d97-fc75-41ed-a4f6-640bdbe6b3db",
+      "name": "Send Rejection Email (Screening)",
+      "webhookId": "12937a8f-5358-48f1-9f03-e9249f36b21f"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        1888,
+        1424
+      ],
+      "id": "db6c2a20-a344-4224-aaf3-e91c9dca58ff",
+      "name": "Google Gemini Chat Model3",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "lfX7svqn2LvbVfcj",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are a compassionate and professional recruitment coordinator. Your task is to write a polite rejection email to a candidate who was not shortlisted based on their initial resume review.\n\n**-- Input Data --**\nCandidate Name: {{ $('Find Candidate by ResponseID').item.json['Candidate Name'] }}\nJob Title: {{ $json['Job Title'] }}\nCompany Name: CodeSinc\n\n**-- Instructions --**\nGenerate a valid JSON object with \"subject\" and \"body\" keys.\n\n1.  **subject:** The subject line should be clear and respectful, like \"Update on your application for the [Job Title] role at CodeSinc\".\n\n2.  **body:** The body of the email must be a single string of HTML. It should:\n    * Thank the candidate for applying.\n    * Inform them that after reviewing their application, you have decided not to move forward at this time.\n    * Encourage them to apply for other roles in the future.\n    * Wish them the best in their job search.\n    * Maintain a kind and professional tone.",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.9,
+      "position": [
+        1904,
+        1184
+      ],
+      "id": "b67b8b17-98e0-4d93-ad2d-b08b8d408b09",
+      "name": "AI - Draft Early Rejection Email"
+    },
+    {
+      "parameters": {
+        "operation": "search",
+        "base": {
+          "__rl": true,
+          "value": "appKEXMXFmZMYmhI1",
+          "mode": "list",
+          "cachedResultName": "AI-Powered ATS",
+          "cachedResultUrl": "https://airtable.com/appKEXMXFmZMYmhI1"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblonr39m4zS5Uikn",
+          "mode": "list",
+          "cachedResultName": "Candidates",
+          "cachedResultUrl": "https://airtable.com/appKEXMXFmZMYmhI1/tblonr39m4zS5Uikn"
+        },
+        "filterByFormula": "=({Candidate ID} = \"{{ $json.fields['Candidate ID'] }}\")",
+        "returnAll": false,
+        "limit": 1,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.1,
+      "position": [
+        1424,
+        1280
+      ],
+      "id": "67c70478-358b-4fb7-b45f-7bb4d36b2f33",
+      "name": "Find Candidate by ResponseID",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "NfpmrInHIgxbifO7",
+          "name": "Airtable Personal Access Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "base": {
+          "__rl": true,
+          "value": "appKEXMXFmZMYmhI1",
+          "mode": "list",
+          "cachedResultName": "AI-Powered ATS",
+          "cachedResultUrl": "https://airtable.com/appKEXMXFmZMYmhI1"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblzh6ZLvRJD7kV2S",
+          "mode": "list",
+          "cachedResultName": "Job Positions",
+          "cachedResultUrl": "https://airtable.com/appKEXMXFmZMYmhI1/tblzh6ZLvRJD7kV2S"
+        },
+        "id": "={{ $('Find Candidate by ResponseID').item.json['Job Applied For'][0] }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.1,
+      "position": [
+        1648,
+        1280
+      ],
+      "id": "abdfedc0-3288-4c48-8b92-72176e316522",
+      "name": "Get Job Details",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "NfpmrInHIgxbifO7",
+          "name": "Airtable Personal Access Token account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        320,
+        1168
+      ],
+      "id": "c7f1ab3c-e0d8-4ca0-b3e2-0548c64acf81",
+      "name": "Error Trigger"
+    },
+    {
+      "parameters": {
+        "fromEmail": "spam34678@gmail.com",
+        "toEmail": "saadbackup1122@gmail.com",
+        "subject": "⚠️ Critical Error in AI Recruiter Workflow!",
+        "html": "=<h1>⚠️ n8n Workflow Error Alert</h1>\n<p>The <strong>{{ $json.workflow.name }}</strong> workflow has failed.</p>\n<hr>\n<h3>Error Details:</h3>\n<ul>\n  <li><strong>Failed Node:</strong> {{ $json.execution.error.node.name }}</li>\n  <li><strong>Node Type:</strong> {{ $json.execution.error.node.type }}</li>\n</ul>\n<h3>Error Message:</h3>\n<pre><code>{{ $json.execution.error.message }}</code></pre>\n<hr>\n<p>You can view the failed execution by clicking this link:</p>\n<p><a href=\"{{ $json.execution.url }}\">View Execution</a></p>",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        544,
+        1168
+      ],
+      "id": "3f4325fd-e8ee-4718-b831-45804504c565",
+      "name": "Send Error Alert to Admin",
+      "webhookId": "5610bb2c-bc08-48e5-8297-9951364ac50c"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI - Analyze Resume",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Extract Form Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI - Analyze GitHub",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI - Draft Screening Email",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download Resume PDF": {
+      "main": [
+        [
+          {
+            "node": "Extract Resume Text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Form Data": {
+      "main": [
+        [
+          {
+            "node": "Download Resume PDF",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Resume Text": {
+      "main": [
+        [
+          {
+            "node": "Find Job Position",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI - Analyze Resume": {
+      "main": [
+        [
+          {
+            "node": "Format AI Analysis data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find Job Position": {
+      "main": [
+        [
+          {
+            "node": "AI - Analyze Resume",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF-Check for GitHub": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request (Scrape GitHub)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Merge All Data",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "HTTP Request (Scrape GitHub)": {
+      "main": [
+        [
+          {
+            "node": "HTML Extract",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTML Extract": {
+      "main": [
+        [
+          {
+            "node": "Format GitHub Summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format GitHub Summary": {
+      "main": [
+        [
+          {
+            "node": "AI - Analyze GitHub",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format AI Analysis data": {
+      "main": [
+        [
+          {
+            "node": "IF-Check for GitHub",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI - Analyze GitHub": {
+      "main": [
+        [
+          {
+            "node": "Merge All Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge All Data": {
+      "main": [
+        [
+          {
+            "node": "Create Candidate Record",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Candidate Record": {
+      "main": [
+        [
+          {
+            "node": "Create Screening Log",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Candidate a Top Prospect?": {
+      "main": [
+        [
+          {
+            "node": "Get Full Candidate Record",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Find Candidate by ResponseID",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI - Draft Screening Email": {
+      "main": [
+        [
+          {
+            "node": "Send Screening Questions",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Screening Questions": {
+      "main": [
+        [
+          {
+            "node": "Airtable",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Screening Log": {
+      "main": [
+        [
+          {
+            "node": "Link Log to Candidate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Link Log to Candidate": {
+      "main": [
+        [
+          {
+            "node": "Get Historical Scores for Job",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Is Candidate a Top Prospect?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Historical Scores for Job": {
+      "main": [
+        [
+          {
+            "node": "Calculate Percentile",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calculate Percentile": {
+      "main": [
+        [
+          {
+            "node": "Update Log with Percentile",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Full Candidate Record": {
+      "main": [
+        [
+          {
+            "node": "AI - Draft Screening Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Rejection Email (Screening)": {
+      "main": [
+        [
+          {
+            "node": "Finalize Rejection Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model3": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI - Draft Early Rejection Email",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI - Draft Early Rejection Email": {
+      "main": [
+        [
+          {
+            "node": "Send Rejection Email (Screening)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find Candidate by ResponseID": {
+      "main": [
+        [
+          {
+            "node": "Get Job Details",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Job Details": {
+      "main": [
+        [
+          {
+            "node": "AI - Draft Early Rejection Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Send Error Alert to Admin",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "4d53a8c7-4a33-48d3-8bd6-10ffa8bd5e3c",
+  "meta": {
+    "instanceId": "51d4ce6e9f963f707b12b47d9b425f9156a1036830685fb110efd00bddc5470b"
+  },
+  "id": "81UkrNwgGCkUDQ7F",
+  "tags": []
+}
